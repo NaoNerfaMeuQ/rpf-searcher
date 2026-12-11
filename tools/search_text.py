@@ -1,10 +1,16 @@
+import argparse
 import os
 import re
-import sys
 
 
-def search(root_dir: str, terms: list[str], max_hits: int = 100) -> None:
-    pattern = re.compile("|".join(re.escape(t) for t in terms), re.IGNORECASE)
+def search(root_dir: str, terms: list[str], exact: bool = False, case_sensitive: bool = False, max_hits: int = 100) -> None:
+    if exact:
+        parts = [rf"\b{re.escape(t)}\b" for t in terms]
+    else:
+        parts = [re.escape(t) for t in terms]
+    flags = 0 if case_sensitive else re.IGNORECASE
+    pattern = re.compile("|".join(parts), flags)
+
     total_files = 0
     total_hits = 0
 
@@ -38,7 +44,11 @@ def search(root_dir: str, terms: list[str], max_hits: int = 100) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
-        print("Usage: python search_text.py <extracted_dir> <term1> [term2 ...]")
-        sys.exit(1)
-    search(sys.argv[1], sys.argv[2:])
+    parser = argparse.ArgumentParser(description="Search text/XML files extracted from RPF archives.")
+    parser.add_argument("extracted_dir", help="Folder containing extracted XML/text files")
+    parser.add_argument("terms", nargs="+", help="One or more terms to search")
+    parser.add_argument("-e", "--exact", action="store_true", help="Match whole words only (\\bword\\b)")
+    parser.add_argument("-c", "--case", action="store_true", help="Case-sensitive search")
+    parser.add_argument("-m", "--max", type=int, default=100, help="Maximum hits to print (default: 100)")
+    args = parser.parse_args()
+    search(args.extracted_dir, args.terms, exact=args.exact, case_sensitive=args.case, max_hits=args.max)
