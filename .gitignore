@@ -1,0 +1,14 @@
+*.exe
+*.dll
+*.pdb
+*.rpf
+*.xml
+*.txt
+!README.md
+config.txt
+dist/
+bin/
+obj/
+extracted/
+__pycache__/
+*.pyc
